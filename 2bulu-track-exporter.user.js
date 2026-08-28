@@ -652,35 +652,8 @@
       );
     });
 
-    lines.push('  </Folder>', '  <Folder><name>轨迹线（通用兼容）</name>');
-    segments.forEach(function (segment, index) {
-      const segmentStart = segment.find(function (point) { return point.time; });
-      const segmentEnd = segment.slice().reverse().find(function (point) { return point.time; });
-      let segmentDistance = 0;
-      for (let pointIndex = 1; pointIndex < segment.length; pointIndex += 1) {
-        segmentDistance += distanceBetween(segment[pointIndex - 1], segment[pointIndex]);
-      }
-      const coordinates = segment.map(function (point) {
-        return formatNumber(point.lng) + ',' + formatNumber(point.lat) + ',' + formatNumber(point.ele ?? 0, 2);
-      }).join(' ');
-      lines.push(
-        '    <Placemark>',
-        '      <name>' + xmlEscape(name + (segments.length > 1 ? ' - 第' + (index + 1) + '段' : '')) + '</name>',
-        '      <styleUrl>#track</styleUrl>',
-        '      <description>' + cdata([
-          '轨迹点: ' + segment.length,
-          '本段距离: ' + (segmentDistance / 1000).toFixed(3) + ' km',
-          '开始时间: ' + (segmentStart?.time || '未知'),
-          '结束时间: ' + (segmentEnd?.time || '未知'),
-        ].join('<br>')) + '</description>',
-        segmentStart && segmentEnd
-          ? '      <TimeSpan><begin>' + segmentStart.time + '</begin><end>' + segmentEnd.time + '</end></TimeSpan>'
-          : '',
-        '      <LineString><tessellate>1</tessellate><altitudeMode>absolute</altitudeMode><coordinates>' + coordinates + '</coordinates></LineString>',
-        '    </Placemark>',
-      );
-    });
-
+    // Keep gx:Track as the only track geometry so viewers do not count the
+    // same route twice when building distance or elevation profiles.
     lines.push('  </Folder>', '  <Folder><name>带时间轨迹（可播放）</name>');
     let cumulativeDistance = 0;
     const startMilliseconds = stats.startTime ? new Date(stats.startTime).getTime() : null;
