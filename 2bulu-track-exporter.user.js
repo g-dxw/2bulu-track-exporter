@@ -105,11 +105,19 @@
   function getTrackMarkers(data) {
     const payload = unwrapData(data);
 
-    if (!Array.isArray(payload)) {
-      throw new Error('标注点接口响应不是数组');
+    // Tracks without markers may return an empty body or null instead of [].
+    if (payload === null || payload === undefined || payload === '') return [];
+    if (Array.isArray(payload)) return payload;
+
+    if (typeof payload === 'object') {
+      const markerKeys = ['trackMarkers', 'markerList', 'list', 'records', 'result'];
+      for (const key of markerKeys) {
+        if (Array.isArray(payload[key])) return payload[key];
+      }
+      if (Object.keys(payload).length === 0) return [];
     }
 
-    return payload;
+    throw new Error('标注点接口响应不是数组');
   }
 
   async function getPageRequest(timeoutMilliseconds = 10000) {
