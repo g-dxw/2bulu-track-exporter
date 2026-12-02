@@ -1,19 +1,20 @@
 // ==UserScript==
 // @name         两步路轨迹数据下载
 // @namespace    share-gpx
-// @version      1.7.1
+// @version      1.8.1
 // @description  同时获取两步路轨迹点和标注点，导出 GPX、KML、TCX、CSV 或 JSON
 // @match        https://www.2bulu.com/track
 // @match        https://www.2bulu.com/track/*
 // @match        https://www.2bulu.com/share/share_track.htm*
+// @match        https://2bulu.com/track
+// @match        https://2bulu.com/track/*
+// @match        https://2bulu.com/share/share_track.htm*
 // @grant        none
 // @run-at       document-idle
 // ==/UserScript==
 
 (function () {
   'use strict';
-
-  const API_BASE = 'https://www.2bulu.com';
 
   function isTrackPage(url = location.href) {
     const parsed = new URL(url, location.href);
@@ -140,6 +141,7 @@
       throw new Error('没有找到有效的 Track ID');
     }
     const pageRequest = await getPageRequest();
+    const apiBase = new URL(location.href).origin;
 
     const params = {
       trackId,
@@ -154,11 +156,11 @@
 
     const [positions, markers] = await Promise.all([
       pageRequest.get(
-        API_BASE + '/track/get_track_positions_list.htm',
+        apiBase + '/track/get_track_positions_list.htm',
         requestOptions,
       ),
       pageRequest.get(
-        API_BASE + '/track/get_track_marker_list_new.htm',
+        apiBase + '/track/get_track_marker_list_new.htm',
         requestOptions,
       ),
     ]);
@@ -368,7 +370,7 @@
   function buildGpx(segments, markers, name, stats) {
     const lines = [
       '<?xml version="1.0" encoding="UTF-8"?>',
-      '<gpx version="1.1" creator="2bulu-two-api-merge/1.7.1"',
+      '<gpx version="1.1" creator="2bulu-two-api-merge/1.8.1"',
       ' xmlns="http://www.topografix.com/GPX/1/1"',
       ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"',
       ' xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">',

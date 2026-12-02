@@ -25,7 +25,12 @@
 https://www.2bulu.com/track
 https://www.2bulu.com/track/*
 https://www.2bulu.com/share/share_track.htm*
+https://2bulu.com/track
+https://2bulu.com/track/*
+https://2bulu.com/share/share_track.htm*
 ```
+
+用户脚本同时支持带 `www` 和不带 `www` 的两步路域名，轨迹数据接口随当前页面域名请求。已安装旧版脚本时，请更新到 `1.8.1` 或更高版本后刷新页面。
 
 ## 使用方法
 
